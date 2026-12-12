@@ -156,7 +156,7 @@ export const resetPassword = async (req, res) => {
     throw createHttpError(401, 'Invalid or expired token');
   }
 
-  const user = User.findOne({ id: payload.sub, email: payload.email });
+  const user = await User.findOne({ _id: payload.sub, email: payload.email });
   if (!user) {
     throw createHttpError(404, 'User not found');
   }
@@ -165,4 +165,6 @@ export const resetPassword = async (req, res) => {
 
   await user.updateOne({ password: hashedPassword });
   await Session.deleteMany({ userId: user._id });
+
+  res.status(200).json({ message: 'Password reset successfully' });
 };
